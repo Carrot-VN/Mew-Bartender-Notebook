@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MÉW Notebook">
+<meta name="theme-color" content="#0b0b0c">
+<title>MÉW Bartender Notebook</title>
+<style>
+  :root {
+    --bg: #0b0b0c;
+    --bg-elev: #131317;
+    --card: #1a1b22;
+    --card-2: #22242d;
+    --border: #2c2f3a;
+    --amber: #f59e0b;
+    --amber-dim: #d97706;
+    --amber-soft: rgba(245, 158, 11, 0.14);
+    --amber-glow: rgba(245, 158, 11, 0.35);
+    --cream: #f7f3eb;
+    --muted: #9ca3af;
+    --danger: #ef4444;
+    --danger-soft: rgba(239, 68, 68, 0.15);
+    --radius: 14px;
+    --radius-sm: 10px;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bot: env(safe-area-inset-bottom, 0px);
+  }
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--cream);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.4;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  button, input, select, textarea {
+    font-family: inherit;
+    color: inherit;
+  }
+  .app {
+    max-width: 560px;
+    margin: 0 auto;
+    min-height: 100vh;
+    padding-top: var(--safe-top);
+    padding-bottom: calc(78px + var(--safe-bot));
+    position: relative;
+  }
+
+  /* Header */
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 25;
+    background: rgba(11, 11, 12, 0.94);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 14px 10px;
+  }
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--amber), var(--amber-dim));
+    color: #0b0b0c;
+    font-weight: 900;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .brand-title {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    color: var(--amber);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .brand-sub {
+    font-size: 10.5px;
+    color: var(--muted);
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+  .icon-btn {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--cream);
+    border-radius: 11px;
+    height: 36px;
+    padding: 0 11px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .icon-btn:active { transform: scale(0.96); }
+  .icon-btn.primary {
+    background: var(--amber-soft);
+    color: var(--amber);
+    border-color: rgba(245, 158, 11, 0.45);
+  }
+
+  /* POS Search Bar in Header (Home only) */
+  .pos-search-wrap {
+    position: relative;
+  }
+  .pos-search-input {
+    width: 100%;
+    height: 44px;
+    background: #171920;
+    border: 1.5px solid rgba(245, 158, 11, 0.48);
+    border-radius: 12px;
+    padding: 0 38px 0 38px;
+    font-size: 15px;
+    color: var(--cream);
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .pos-search-input:focus {
+    border-color: var(--amber);
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.16);
+  }
+  .pos-search-input::placeholder {
+    color: #8b909a;
+  }
+  .search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--amber);
+    font-size: 15px;
+    pointer-events: none;
+  }
+  .search-clear {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-size: 18px;
+    width: 30px;
+    height: 30px;
+    cursor: pointer;
+    display: none;
+  }
+  .pos-hint {
+    font-size: 11.5px;
+    color: #9aa0aa;
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* Views */
+  .view {
+    display: none;
+    padding: 12px 14px 18px;
+    animation: fadeIn 0.14s ease-out;
+  }
+  .view.active { display: block; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(3px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Category Chips */
+  .chips {
+    display: flex;
+    gap: 7px;
+    overflow-x: auto;
+    padding: 2px 0 10px;
+    margin-bottom: 4px;
+    scrollbar-width: none;
+  }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex-shrink: 0;
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--cream);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    letter-spacing: 0.2px;
+  }
+  .chip:active { transform: scale(0.96); }
+  .chip.active {
+    background: var(--amber);
+    color: #0b0b0c;
+    border-color: var(--amber);
+  }
+
+  /* Section Title */
+  .sec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 14px 0 8px;
+  }
+  .sec-title {
+    font-size: 13px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--amber);
+    margin: 0;
+  }
+  .sec-count {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  /* POS 2-Column Grid */
+  .pos-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+  .pos-tile {
+    background: linear-gradient(160deg, #1d2029 0%, #161820 100%);
+    border: 1.5px solid rgba(245, 158, 11, 0.26);
+    border-radius: var(--radius);
+    padding: 12px 11px;
+    min-height: 82px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 6px;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.08s ease, border-color 0.12s ease, background 0.12s ease;
+    user-select: none;
+  }
+  .pos-tile:active {
+    transform: scale(0.97);
+    border-color: var(--amber);
+    background: #232631;
+  }
+  .pos-tile-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .pos-tile-name {
+    font-size: 14.5px;
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.25;
+    word-break: break-word;
+    text-transform: uppercase;
+    letter-spacing: 0.2px;
+  }
+  .pos-star {
+    background: transparent;
+    border: none;
+    color: rgba(245, 158, 11, 0.55);
+    font-size: 20px;
+    line-height: 1;
+    padding: 0 2px;
+    margin: -2px -2px 0 0;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .pos-star.active {
+    color: var(--amber);
+    text-shadow: 0 0 8px rgba(245, 158, 11, 0.45);
+  }
+  .pos-tile-meta {
+    font-size: 11.5px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  /* Standard card for Favorites / Category list */
+  .recipe-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 13px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+  }
+  .card:active { background: var(--card-2); border-color: var(--amber-dim); }
+  .card-main { flex: 1; min-width: 0; }
+  .card-cat {
+    font-size: 10.5px;
+    color: var(--amber);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+  .card-title {
+    font-size: 15.5px;
+    font-weight: 700;
+    color: var(--cream);
+    margin: 0 0 4px;
+  }
+  .card-preview {
+    font-size: 12.5px;
+    color: var(--muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .fav-btn {
+    background: transparent;
+    border: none;
+    font-size: 22px;
+    line-height: 1;
+    padding: 2px 4px;
+    cursor: pointer;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .fav-btn.active { color: var(--amber); }
+
+  /* Category management */
+  .cat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 13px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 9px;
+  }
+  .cat-info { flex: 1; cursor: pointer; min-width: 0; }
+  .cat-name { font-size: 15.5px; font-weight: 700; color: var(--cream); }
+  .cat-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .cat-actions { display: flex; gap: 6px; }
+  .mini-btn {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--cream);
+    border-radius: 9px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .mini-btn.danger { color: var(--danger); border-color: rgba(239,68,68,0.35); }
+
+  /* Detail Bottom Sheet */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.74);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 50;
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .overlay.open { display: flex; }
+  .sheet {
+    width: 100%;
+    max-width: 560px;
+    max-height: 92vh;
+    background: var(--bg-elev);
+    border-top: 1px solid var(--border);
+    border-radius: 20px 20px 0 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: slideUp 0.18s ease-out;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(36px); opacity: 0.7; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .sheet-head {
+    padding: 13px 15px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .sheet-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--cream);
+    margin: 0;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .sheet-body {
+    padding: 15px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: calc(24px + var(--safe-bot));
+  }
+  .detail-badge {
+    display: inline-block;
+    background: var(--amber-soft);
+    color: var(--amber);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 7px;
+  }
+  .detail-name {
+    font-size: 22px;
+    font-weight: 800;
+    margin: 0 0 13px;
+    line-height: 1.2;
+  }
+  .scaler-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 11px 12px;
+    margin-bottom: 14px;
+  }
+  .scaler-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 9px;
+  }
+  .scaler-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .scale-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--cream);
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .scale-val {
+    min-width: 46px;
+    text-align: center;
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--amber);
+  }
+  .preset-row {
+    display: flex;
+    gap: 6px;
+  }
+  .preset-btn {
+    flex: 1;
+    padding: 6px 4px;
+    border-radius: 8px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .preset-btn.active {
+    background: var(--amber-soft);
+    color: var(--amber);
+    border-color: var(--amber);
+  }
+  .ing-list {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 16px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+  .ing-item {
+    padding: 11px 13px;
+    border-bottom: 1px solid var(--border);
+    font-size: 15px;
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+  }
+  .ing-item:last-child { border-bottom: none; }
+  .ing-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--amber);
+    margin-top: 7px;
+    flex-shrink: 0;
+  }
+  .ing-item.header-line {
+    background: rgba(245, 158, 11, 0.08);
+    color: var(--amber);
+    font-weight: 700;
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .ing-item.header-line .ing-dot { display: none; }
+
+  .field-label {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--amber);
+    margin: 13px 0 5px;
+  }
+  .input, .textarea, .select {
+    width: 100%;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 11px 12px;
+    font-size: 15px;
+    color: var(--cream);
+    outline: none;
+  }
+  .input:focus, .textarea:focus, .select:focus { border-color: var(--amber); }
+  .textarea { min-height: 82px; resize: vertical; }
+  .action-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-top: 15px;
+  }
+  .btn {
+    width: 100%;
+    padding: 11px 13px;
+    border-radius: 11px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--cream);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn.primary {
+    background: var(--amber);
+    color: #0b0b0c;
+    border-color: var(--amber);
+  }
+  .btn.danger {
+    background: var(--danger-soft);
+    color: var(--danger);
+    border-color: rgba(239,68,68,0.4);
+  }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 15px;
+    margin-bottom: 12px;
+  }
+  .panel h3 { margin: 0 0 5px; font-size: 15.5px; color: var(--cream); }
+  .panel p { margin: 0 0 11px; font-size: 13px; color: var(--muted); }
+  .empty {
+    text-align: center;
+    padding: 36px 20px;
+    color: var(--muted);
+    font-size: 14px;
+    grid-column: 1 / -1;
+  }
+  .empty-icon { font-size: 32px; margin-bottom: 8px; }
+
+  /* Bottom Nav */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 560px;
+    background: rgba(14, 15, 19, 0.96);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding: 6px 6px calc(6px + var(--safe-bot));
+    z-index: 30;
+  }
+  .nav-item {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    padding: 5px 2px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .nav-item .nav-ico { font-size: 19px; line-height: 1.1; }
+  .nav-item.active { color: var(--amber); }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    top: calc(74px + var(--safe-top));
+    left: 50%;
+    transform: translateX(-50%) translateY(-10px);
+    background: #23201b;
+    border: 1px solid var(--amber);
+    color: var(--cream);
+    padding: 9px 15px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    z-index: 100;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.18s;
+    max-width: 90vw;
+    text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Confirm Modal */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.78);
+    z-index: 80;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    width: 100%;
+    max-width: 380px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+  }
+  .modal h3 { margin: 0 0 8px; font-size: 17px; }
+  .modal p { margin: 0 0 16px; font-size: 13.5px; color: var(--muted); }
+  .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  .footer-note {
+    text-align: center;
+    font-size: 11px;
+    color: #6b6661;
+    margin: 20px 0 6px;
+  }
+  .ing-edit-row { display: flex; gap: 6px; margin-bottom: 7px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Sticky Header -->
+  <header class="header">
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-mark">🍸</div>
+        <div>
+          <div class="brand-title">MÉW BARTENDER NOTEBOOK</div>
+          <div class="brand-sub" id="header-sub">POS Quick Menu · 86 món</div>
+        </div>
+      </div>
+      <button class="icon-btn primary" onclick="openRecipeForm()">+ Thêm</button>
+    </div>
+
+    <!-- Instant POS Search Bar (visible on Home) -->
+    <div id="header-search-box">
+      <div class="pos-search-wrap">
+        <span class="search-icon">🔍</span>
+        <input id="home-search-input" class="pos-search-input" type="text" placeholder="Tìm món hoặc nguyên liệu..." oninput="onHomeSearch()">
+        <button id="home-search-clear" class="search-clear" onclick="clearHomeSearch()">✕</button>
+      </div>
+      <div class="pos-hint">
+        <span>Chạm ô món để mở nhanh · Chạm ☆ để yêu thích</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- View: Home (POS Quick Menu) -->
+  <section id="view-home" class="view active">
+    <div class="chips" id="home-cat-chips"></div>
+    <div id="home-pos-container"></div>
+    <div class="footer-note">MÉW Bartender Notebook · Trần Văn Hào (Carrot)</div>
+  </section>
+
+  <!-- View: Categories -->
+  <section id="view-cats" class="view">
+    <div class="sec-head" style="margin-top:4px;">
+      <h2 class="sec-title">Quản lý danh mục</h2>
+      <button class="mini-btn" style="background:var(--amber);color:#0b0b0c;border-color:var(--amber);" onclick="openCategoryForm()">+ Thêm</button>
+    </div>
+    <div id="cats-list"></div>
+  </section>
+
+  <!-- View: Favorites -->
+  <section id="view-favs" class="view">
+    <div class="sec-head" style="margin-top:4px;">
+      <h2 class="sec-title">Món yêu thích</h2>
+      <span class="sec-count" id="favs-count">0 món</span>
+    </div>
+    <div id="favs-list" class="pos-grid"></div>
+  </section>
+
+  <!-- View: Backup / Settings -->
+  <section id="view-backup" class="view">
+    <div class="panel">
+      <h3>Trạng thái lưu trữ</h3>
+      <p id="storage-status">Đang kiểm tra bộ nhớ...</p>
+      <div style="font-size:12px;color:var(--amber);">Dữ liệu Thêm / Sửa / Xóa tự động lưu bền vững trên máy.</div>
+    </div>
+
+    <div class="panel">
+      <h3>Đồng bộ file <code>data/recipes.json</code></h3>
+      <p>Tải bản <b>recipes.json</b> mới nhất để chép đè vào thư mục <code>data/</code> của bạn khi cần lưu trữ hoặc chia sẻ.</p>
+      <button class="btn primary" onclick="exportRecipesJsonDirect()">⬇ Tải data/recipes.json cập nhật</button>
+    </div>
+
+    <div class="panel">
+      <h3>Xuất bản sao lưu (JSON)</h3>
+      <p>Xuất toàn bộ công thức, danh mục, yêu thích và ghi chú riêng.</p>
+      <button class="btn" onclick="exportBackup()">⬇ Xuất file JSON sao lưu</button>
+    </div>
+
+    <div class="panel">
+      <h3>Nhập bản sao lưu (JSON)</h3>
+      <p>Khôi phục từ file JSON đã xuất. Hệ thống sẽ hỏi xác nhận trước khi ghi đè.</p>
+      <input type="file" id="import-file" accept=".json,application/json" style="display:none;" onchange="handleImportFile(event)">
+      <button class="btn" onclick="document.getElementById('import-file').click()">⬆ Chọn file JSON để nhập</button>
+    </div>
+
+    <div class="panel">
+      <h3>Khôi phục dữ liệu gốc Excel</h3>
+      <p>Đưa về đúng 86 món và 12 danh mục ban đầu của file <b>công thức méw.xlsx</b>.</p>
+      <button class="btn danger" onclick="confirmResetOriginal()">↺ Khôi phục dữ liệu gốc</button>
+    </div>
+    <div class="footer-note">MÉW Bartender Notebook · Offline HTML5 + IndexedDB</div>
+  </section>
+
+  <!-- Bottom Navigation (4 concise tabs) -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-view="home" onclick="switchView('home')">
+      <span class="nav-ico">⊞</span><span>POS Menu</span>
+    </button>
+    <button class="nav-item" data-view="cats" onclick="switchView('cats')">
+      <span class="nav-ico">🗂</span><span>Danh mục</span>
+    </button>
+    <button class="nav-item" data-view="favs" onclick="switchView('favs')">
+      <span class="nav-ico">★</span><span>Yêu thích</span>
+    </button>
+    <button class="nav-item" data-view="backup" onclick="switchView('backup')">
+      <span class="nav-ico">💾</span><span>Sao lưu</span>
+    </button>
+  </nav>
+</div>
+
+<!-- Detail Bottom Sheet -->
+<div id="detail-overlay" class="overlay" onclick="closeOverlayOnBg(event, 'detail-overlay')">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="detail-sheet-title">Chi tiết món</h2>
+      <button class="fav-btn" id="detail-fav-btn" onclick="toggleDetailFav()">☆</button>
+      <button class="icon-btn" onclick="closeSheet('detail-overlay')">Đóng</button>
+    </div>
+    <div class="sheet-body" id="detail-body"></div>
+  </div>
+</div>
+
+<!-- Recipe Form Sheet -->
+<div id="form-overlay" class="overlay" onclick="closeOverlayOnBg(event, 'form-overlay')">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="form-sheet-title">Thêm món mới</h2>
+      <button class="icon-btn" onclick="closeSheet('form-overlay')">Đóng</button>
+    </div>
+    <div class="sheet-body">
+      <input type="hidden" id="form-id">
+      <label class="field-label">Tên món *</label>
+      <input type="text" id="form-name" class="input" placeholder="Ví dụ: MEW SECRET">
+
+      <label class="field-label">Danh mục *</label>
+      <select id="form-cat" class="select"></select>
+
+      <label class="field-label">Nguyên liệu & định lượng</label>
+      <div id="form-ings-container"></div>
+      <button type="button" class="btn" style="margin-bottom:8px;" onclick="addIngRow('')">+ Thêm dòng nguyên liệu</button>
+
+      <label class="field-label">Hướng dẫn pha chế</label>
+      <textarea id="form-instructions" class="textarea" placeholder="Các bước lắc, khuấy, đá, ly, trang trí..."></textarea>
+
+      <label class="field-label">Ghi chú riêng</label>
+      <textarea id="form-notes" class="textarea" placeholder="Lưu ý khẩu vị, độ ngọt, mẹo quầy bar..."></textarea>
+
+      <div style="margin-top:15px;">
+        <button class="btn primary" onclick="saveRecipeForm()">Lưu công thức</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Category Form Sheet -->
+<div id="cat-overlay" class="overlay" onclick="closeOverlayOnBg(event, 'cat-overlay')">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="cat-sheet-title">Thêm danh mục</h2>
+      <button class="icon-btn" onclick="closeSheet('cat-overlay')">Đóng</button>
+    </div>
+    <div class="sheet-body">
+      <input type="hidden" id="cat-old-name">
+      <label class="field-label">Tên danh mục *</label>
+      <input type="text" id="cat-name-input" class="input" placeholder="Ví dụ: MOCKTAIL ĐẶC BIỆT">
+      <div style="margin-top:15px;">
+        <button class="btn primary" onclick="saveCategoryForm()">Lưu danh mục</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Modal -->
+<div id="confirm-overlay" class="modal-overlay">
+  <div class="modal">
+    <h3 id="confirm-title">Xác nhận</h3>
+    <p id="confirm-msg">Bạn có chắc chắn muốn thực hiện?</p>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeConfirm(false)">Hủy</button>
+      <button class="btn danger" onclick="closeConfirm(true)">Xác nhận</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const DEFAULT_CATEGORIES = ["CÀ PHÊ", "Latte", "TRÀ", "ĐÁ XAY", "THỨC UỐNG NONG", "NƯỚC ÉP", "CLASSIC COCKTAIL", "LONG DRINK", "SHOOTER COCKTAIL", "BIG COCKTAIL 1L", "MOCKTAIL", "SIGNATURE COCKTAIL"];
+const DEFAULT_RECIPES = [{"id": "r_001", "name": "Cà phê đen sài gòn", "category": "CÀ PHÊ", "ingredients": ["2 shot espresso", "15ml đường nước"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_002", "name": "Cà phê sữa sài gòn", "category": "CÀ PHÊ", "ingredients": ["1,5 shot espresso", "30ml sữa đặc"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_003", "name": "Bạc xỉu", "category": "CÀ PHÊ", "ingredients": ["30ml sữa đặc", "30ml sữa tươi", "1 shot espresso"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_004", "name": "Cà phê muối", "category": "CÀ PHÊ", "ingredients": ["40ml rich", "10ml sữa tươi", "1 xí muối"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_005", "name": "Cà phê dừa", "category": "CÀ PHÊ", "ingredients": ["60ml sữa đặc", "50ml cốt dừa", "10ml rich"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_006", "name": "cà phê trứng", "category": "CÀ PHÊ", "ingredients": ["2 lòng đỏ trứng gà", "30ml rich", "10ml mật ong", "1 xíu chanh"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_007", "name": "AMERICANO", "category": "CÀ PHÊ", "ingredients": ["2 shot espresso", "15ml đường", "60ml nước sôi"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_008", "name": "Matcha latte", "category": "Latte", "ingredients": ["4gr bột matcha hoà tan với 50ml nước nóng", "25ml sữa đặc", "110ml sữa tươi"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_009", "name": "Chocolate latte", "category": "Latte", "ingredients": ["10gr bột cacao hoà tan với 50ml nước nóng", "25ml sữa đặc", "110ml sữa tươi"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_010", "name": "Cacao nóng", "category": "Latte", "ingredients": ["15gr bột cacao", "120 nước nóng", "60ml sữa đặc", "50ml sữa tươi"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_011", "name": "Cacao đá", "category": "Latte", "ingredients": ["10gr bột cacao", "100ml nước nóng", "60ml sữa đặc", "40ml sữa tươi"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_012", "name": "Sữa nóng", "category": "Latte", "ingredients": ["60ml sữa đặc", "50ml sữa tươi", "100ml nước nóng"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_013", "name": "Trà đào cam sả", "category": "TRÀ", "ingredients": ["2 gói trà đào cozy", "100ml nước sôi", "20ml đường nước", "15ml syrup sả", "20ml syrup đào", "nửa quả cam", "nửa trái chanh", "3 lát đào trang trí", "1 lát chanh, 1 lát cam trang trí"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_014", "name": "trà đào nhài", "category": "TRÀ", "ingredients": ["2 gói trà nhài", "100ml nước sôi", "20ml đường nước", "20ml syrup đào", "nửa quả chanh", "3 lát đào trang trí"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_015", "name": "trà đào sữa", "category": "TRÀ", "ingredients": ["2 gói trà đào cozy", "100ml nước sôi", "20ml đường nước", "20ml syrup đào", "30ml rich", "3 lát đào trang trí"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_016", "name": "trà đào dâu nam mĩ", "category": "TRÀ", "ingredients": ["2 gói trà nhài", "100ml nước sôi", "20ml đườnng nước", "20ml dâu", "20ml đào", "nửa quả chanh"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_017", "name": "trà gừng quế sả", "category": "TRÀ", "ingredients": ["2 gói trà gừng", "10ml đường nước", "nửa trái chanh", "1 thanh quế", "1 thanh sả", "1 lát cam", "1 lát chanh", "3g gừng tươi"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_018", "name": "trà gừng mật ong", "category": "TRÀ", "ingredients": ["2 gói trà gừng", "nửa trái chanh", "20ml mật ong", "3 g gừng tươi", "ô mai , cam thảo", "1 lát chanh", "1 lát cam"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_019", "name": "coffee", "category": "ĐÁ XAY", "ingredients": ["50ml sữa tươi", "40ml sữa đặc", "10ml sữa đặc", "15ml rich", "2 shot espresso", "lớp trên cùng có kem muối"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_020", "name": "cookie dâu / bạc hà", "category": "ĐÁ XAY", "ingredients": ["50ml sữa tươi", "60ml sữa đặc", "20ml rich", "20ml dâu/ bạc hà", "3 bánh oreo"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_021", "name": "chocolate", "category": "ĐÁ XAY", "ingredients": ["50ml sữa tươi", "60ml sữa đặc", "20ml rich", "20ml chocolate", "lớp trên có kem muối", "60ml sữa đặc"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_022", "name": "matcha", "category": "ĐÁ XAY", "ingredients": ["50ml sữa tươi", "20ml đường nước", "20ml rich", "4g matcha", "30ml nước sôi", "lớp trên có kem muối", "60ml sữa đặc"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_023", "name": "dâu tây", "category": "ĐÁ XAY", "ingredients": ["50ml sữa tươi", "50ml sữa đặc", "20ml rich", "30ml mức dâu", "lớp trên có kem muối"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_024", "name": "cam/ đào", "category": "ĐÁ XAY", "ingredients": ["50ml sữa tươi", "60ml sữa đặc", "20ml rich", "30ml mứt cam/đào", "lớp trên có kem muối"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_025", "name": "trà gừng mật ong", "category": "THỨC UỐNG NONG", "ingredients": ["2 gói trà  gừng", "20ml mật ong", "ô mai, cam thảo", "1 gói đường", "3 g gừng tươi", "200ml nước sôi"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_026", "name": "trà cam quế mật ong", "category": "THỨC UỐNG NONG", "ingredients": ["2 gói trà nhài", "1 thanh quế", "1 lát cam, 1 lát chanh", "nửa trái cam", "nửa trái chanh , 30ml đường", "200ml nước sôi", "20ml mật ong"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_027", "name": "trà gừng quế sả", "category": "THỨC UỐNG NONG", "ingredients": ["2 gói trà gừng", "1 thanh quế", "1 thanh sả", "10ml đường nước", "15ml mật ong", "3g gừng tươi , 15ml sả"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_028", "name": "chanh", "category": "NƯỚC ÉP", "ingredients": ["2 trái chanh", "50ml đường nước", "ô mai, cam thảo", "15ml mật ong", "lát chanh, lát cam"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_029", "name": "cam", "category": "NƯỚC ÉP", "ingredients": ["2 trái cam", "25ml đường nước"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_030", "name": "thơm, dưa hấu, ổi ,cà rốt", "category": "NƯỚC ÉP", "ingredients": ["150ml", "15ml đường nước"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_031", "name": "OLD FASHION", "category": "CLASSIC COCKTAIL", "ingredients": ["60ml whisky ( jack )", "1 gói đường", "3 giọt bitter"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_032", "name": "WHISKY SUOR", "category": "CLASSIC COCKTAIL", "ingredients": ["60ml whisky (bourbon )", "15ml đường nước , 20ml chanh", "1 quả trứng gà"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_033", "name": "MAMHATAN", "category": "CLASSIC COCKTAIL", "ingredients": ["60ml buorbon whisky", "30ml martini rosso"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_034", "name": "SIDE CAR", "category": "CLASSIC COCKTAIL", "ingredients": ["60ml brandy", "20ml cointreau", "1 quả chanh"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_035", "name": "DRY MARTINI", "category": "CLASSIC COCKTAIL", "ingredients": ["60ml gin godon", "30ml dry martini"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_036", "name": "NEGRONI", "category": "CLASSIC COCKTAIL", "ingredients": ["30ml gin gordon", "30ml campari", "30ml martini rosso"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_037", "name": "MARGARITA", "category": "CLASSIC COCKTAIL", "ingredients": ["50ml tequila", "20ml cointreau", "1 quả chanh", "15ml đường nước"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_038", "name": "BOX CAR", "category": "CLASSIC COCKTAIL", "ingredients": ["60ml gin gordon", "30ml cointreau", "1 quả chanh", "1 quả trứng gà", "10ml grenadine", "15ml  đường nước"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_039", "name": "MOJITO", "category": "CLASSIC COCKTAIL", "ingredients": ["1 quả chanh", "60ml rum trắng bacadi", "1 lon soda", "15ml đường", "6-7 lá húng"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_040", "name": "ESPRESSO MARTINI", "category": "CLASSIC COCKTAIL", "ingredients": ["1 shot cà phê", "30ml kalua", "30ml vodka"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_041", "name": "PINACOLADA", "category": "CLASSIC COCKTAIL", "ingredients": ["80ml ép dứa", "30ml syrup dừa", "30ml malibu", "30ml rum trắng bacadi"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_042", "name": "CAIPIRINHA", "category": "CLASSIC COCKTAIL", "ingredients": ["15ml đường nước", "1 quả chanh", "60ml rum trắng bacadi"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_043", "name": "CAIPIROSKA", "category": "CLASSIC COCKTAIL", "ingredients": ["15ml đường nước", "1 quả chanh", "60ml vodka"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_044", "name": "TEQUILA SUNRISE", "category": "CLASSIC COCKTAIL", "ingredients": ["60ml tequila", "10ml grenadine", "1 quả cam"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_045", "name": "JAPANESE SLIPPER", "category": "CLASSIC COCKTAIL", "ingredients": ["60ml melon midori", "60ml cointreau", "1 quả chanh"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_046", "name": "BLUE HAWAI", "category": "CLASSIC COCKTAIL", "ingredients": ["30ml rum trắng", "30ml vodka", "30ml bluecuracao", "90ml ép dứa", "1 quả chanh"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_047", "name": "SCREW DRIVER", "category": "CLASSIC COCKTAIL", "ingredients": ["60ml vodka", "1 quả cam", "1 quả chanh"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_048", "name": "CUBA LIBRE", "category": "CLASSIC COCKTAIL", "ingredients": ["20ml rum trắng ( bacadi )", "20ml rum đen (captanmorgan)", "1 lon coca"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_049", "name": "BLUE SKY", "category": "CLASSIC COCKTAIL", "ingredients": ["30ml rum trắng", "15ml bluecuracao", "20ml malibu", "50ml ép thơm", "1 quả chanh", "1 lon sprite"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_050", "name": "BLUE LAGOON", "category": "CLASSIC COCKTAIL", "ingredients": ["50ml vodka", "10ml blue curacao", "30ml triplesec", "1 quả chanh", "1 lon soda"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_051", "name": "BLACK RUSSIAN", "category": "CLASSIC COCKTAIL", "ingredients": ["100ml voka", "100ml kalua"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_052", "name": "WHITE RUSSIAN", "category": "CLASSIC COCKTAIL", "ingredients": ["30ml sữa tươi", "30ml kalua", "30ml vodka"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_053", "name": "TOM COLLIN", "category": "CLASSIC COCKTAIL", "ingredients": ["1 quả chanh", "60ml gin godon", "1 lon soda", "15ml đường nước"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_054", "name": "WHITE LADY", "category": "CLASSIC COCKTAIL", "ingredients": ["40ml gin gordon", "30ml cointreau", "1 quả chanh", "1 quả trứng gà"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_055", "name": "LONG ISLAND ICED TEA", "category": "CLASSIC COCKTAIL", "ingredients": ["15ml gin gordon", "15ml vodka", "15ml rum rắng", "15ml triple sec", "15ml tequila", "1 lon coca"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_056", "name": "WHISKY COKE", "category": "LONG DRINK", "ingredients": ["[SHORT] 60ml whiskey jack | 1 lon coca", "[TALL] 90ml whiskey jack | 1 lon coca"], "instructions": "", "notes": "Có 2 phiên bản: SHORT và TALL", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_057", "name": "GIN TONIC", "category": "LONG DRINK", "ingredients": ["[SHORT] 60ml gin | 1 lon tonic", "[TALL] 90ml gin | 1 lon tonic"], "instructions": "", "notes": "Có 2 phiên bản: SHORT và TALL", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_058", "name": "VODKA REDBULL", "category": "LONG DRINK", "ingredients": ["[SHORT] 60ml vodka | 1 lon redbull", "[TALL] 90ml vodka | 1 lon redbull"], "instructions": "", "notes": "Có 2 phiên bản: SHORT và TALL", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_059", "name": "RHUM COKE", "category": "LONG DRINK", "ingredients": ["[SHORT] 60ml rum captain morgan | 1 lon coca", "[TALL] 90ml rum | 1 lon coca"], "instructions": "", "notes": "Có 2 phiên bản: SHORT và TALL", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_060", "name": "JAGERBOOM", "category": "LONG DRINK", "ingredients": ["[SHORT] 60ml jager | 1 lon bò húc", "[TALL] 90ml jager | 1 lon bò húc"], "instructions": "", "notes": "Có 2 phiên bản: SHORT và TALL", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_061", "name": "B52", "category": "SHOOTER COCKTAIL", "ingredients": ["20ml kalua", "20ml bailey", "20ml cointreau"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_062", "name": "B53", "category": "SHOOTER COCKTAIL", "ingredients": ["20ml kalua", "20ml bailey", "20ml vodka"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_063", "name": "b54", "category": "SHOOTER COCKTAIL", "ingredients": ["20ml kalua", "20ml amaretto", "20ml bailey"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_064", "name": "JAGER BOOM", "category": "BIG COCKTAIL 1L", "ingredients": ["180ml jager", "3 lon redbull"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_065", "name": "BLUE SKY", "category": "BIG COCKTAIL 1L", "ingredients": ["90ml rum trắng", "45ml bluecuracao", "60ml malibu", "150ml ép thơm", "3 quả chanh", "3  lon sprite"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_066", "name": "LONG ISLAND", "category": "BIG COCKTAIL 1L", "ingredients": ["60ml rum trắng", "60ml tequila", "60ml vodka", "60ml gin", "60ml triplesec", "3 lon coca"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_067", "name": "APPLE  GREEN TEA", "category": "MOCKTAIL", "ingredients": ["2 gói trà nhài", "30ml syrup táo", "15ml syrup vải", "1 quả chanh", "10ml grenadine , 15ml đường"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_068", "name": "PURPLE LUV", "category": "MOCKTAIL", "ingredients": ["120ml ép nho", "20ml syrup vải", "10ml syrup táo", "1 quả chanh"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_069", "name": "MEW MEW MEW", "category": "MOCKTAIL", "ingredients": ["60ml ép dứa", "1 quả chanh", "20ml cốt dừa", "20ml syrup vải", "10ml grenadine"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_070", "name": "CINDRELLA", "category": "MOCKTAIL", "ingredients": ["1 quả cam", "60ml ép dứa", "1 quả chanh", "1 lon soda"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_071", "name": "VELVET KISS", "category": "MOCKTAIL", "ingredients": ["10ml syrup đào", "1 quả chanh", "30ml syrup dâu", "1 lon sprite"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_072", "name": "MEW SECRET", "category": "SIGNATURE COCKTAIL", "ingredients": ["40ml rum trắng", "30ml syrup dừa", "10ml grenadine", "1 quả chanh", "30ml ép dứa"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_073", "name": "MEW BLUE", "category": "SIGNATURE COCKTAIL", "ingredients": ["30ml vodka", "30ml gin gordon", "15ml bluecuracao", "1 quả chanh", "20ml syrup đào", "10ml đường nước"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_074", "name": "MEW VIOLET", "category": "SIGNATURE COCKTAIL", "ingredients": ["120ml ép nho", "30ml vodka", "30ml cointreau", "20ml syrup vải", "15ml syrup táo", "1 quả chanh"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_075", "name": "LADYKILLAH", "category": "SIGNATURE COCKTAIL", "ingredients": ["1 quả trứng gà", "30ml tequila", "30ml rum barcadi", "20ml cointreau", "20ml syrup vải", "1 quả chanh"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_076", "name": "ROYALTY", "category": "SIGNATURE COCKTAIL", "ingredients": ["30ml tequila", "30ml triplesec", "20ml gin", "15ml bluecuracao", "quả chanh"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_077", "name": "GREEN FIELD", "category": "SIGNATURE COCKTAIL", "ingredients": ["30ml vodka", "40ml melon", "40ml ép dứa", "1 quả chanh", "15ml đường", "10ml syrup táo"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_078", "name": "WILDFLOWERS", "category": "SIGNATURE COCKTAIL", "ingredients": ["•Layer 1:", "15ml syrup hoa hồng", "20ml syrup dâu", "1 quả chanh", "•Layer 2:", "50ml vodka", "20ml syrup bạc hà", "20ml cointreau", "1 soda", "15ml syrup vải"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_079", "name": "ORIENTAL", "category": "SIGNATURE COCKTAIL", "ingredients": ["40ml gin gordon", "20ml syrup đào", "1 quả chanh", "1   quả trứng gà"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_080", "name": "CHOCOTINI", "category": "SIGNATURE COCKTAIL", "ingredients": ["60ml brady", "20ml syrup chocolate", "30ml martini rosso", "2 giọt bitter"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_081", "name": "HUE CITY", "category": "SIGNATURE COCKTAIL", "ingredients": ["1  shot cà phê", "60ml whisky buorbon", "20ml syrup vani", "20ml syrup mật ong", "1 thanh quế"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_082", "name": "HOT WINE", "category": "SIGNATURE COCKTAIL", "ingredients": ["120ml vang đỏ , 15ml đường", "2 lát cam tươi , cam thảo , quế"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_083", "name": "FIRST LOVE", "category": "SIGNATURE COCKTAIL", "ingredients": ["20ml campari", "40ml vodka", "40ml ép dứa", "1 quả chanh", "15ml đường nước", "20ml syrup vải"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_084", "name": "MATECOCO", "category": "SIGNATURE COCKTAIL", "ingredients": ["50ml tequila", "30ml malibu", "30ml syrup cốt dừa", "1 quả chanh"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_085", "name": "OCEAN WHISPERS", "category": "SIGNATURE COCKTAIL", "ingredients": ["60ml gin gordon", "30ml cointreau", "1 quả chanh", "20ml syrup vải", "10 giọt blue curacao"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}, {"id": "r_086", "name": "NIGHTFALL GREEN", "category": "SIGNATURE COCKTAIL", "ingredients": ["15ml syrup bạc hà", "50 rum barcadi", "20ml triple sec", "1 chanh", "10ml syrup vải"], "instructions": "", "notes": "", "favorite": false, "servings": 1, "variant": ""}];
+
+const DB_NAME = 'MewBartenderNotebookDB';
+const DB_VERSION = 1;
+let db = null;
+let useLocalStorageFallback = false;
+
+let state = {
+  categories: [],
+  recipes: [],
+  homeCat: 'ALL',
+  homeQuery: '',
+  currentRecipeId: null,
+  currentScale: 1
+};
+
+let confirmCallback = null;
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+function norm(str) {
+  return (str || '').toString().toLowerCase()
+    .normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .replace(/đ/g, 'd').trim();
+}
+
+function esc(str) {
+  return (str || '').toString()
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function uid() {
+  return 'r_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+}
+
+function catIcon(cat) {
+  const c = norm(cat);
+  if (c.includes('ca phe')) return '☕';
+  if (c.includes('latte')) return '🥛';
+  if (c.includes('tra')) return '🍵';
+  if (c.includes('da xay')) return '🧊';
+  if (c.includes('nong')) return '🔥';
+  if (c.includes('nuoc ep')) return '🍊';
+  if (c.includes('classic')) return '🍸';
+  if (c.includes('long drink')) return '🥃';
+  if (c.includes('shooter')) return '🥂';
+  if (c.includes('big')) return '🫗';
+  if (c.includes('mocktail')) return '🍹';
+  if (c.includes('signature')) return '✨';
+  return '•';
+}
+
+/* ---- IndexedDB Layer ---- */
+function openDB() {
+  return new Promise((resolve, reject) => {
+    if (!window.indexedDB) return reject(new Error('No IndexedDB'));
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = (e) => {
+      const d = e.target.result;
+      if (!d.objectStoreNames.contains('store')) d.createObjectStore('store');
+    };
+    req.onsuccess = (e) => resolve(e.target.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function idbGet(key) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction('store', 'readonly');
+    const req = tx.objectStore('store').get(key);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function idbSet(key, val) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction('store', 'readwrite');
+    const req = tx.objectStore('store').put(val, key);
+    req.onsuccess = () => resolve();
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function saveState() {
+  try {
+    if (useLocalStorageFallback) {
+      localStorage.setItem('mew_categories', JSON.stringify(state.categories));
+      localStorage.setItem('mew_recipes', JSON.stringify(state.recipes));
+    } else {
+      await idbSet('categories', state.categories);
+      await idbSet('recipes', state.recipes);
+    }
+    updateStorageStatus();
+  } catch (err) {
+    useLocalStorageFallback = true;
+    localStorage.setItem('mew_categories', JSON.stringify(state.categories));
+    localStorage.setItem('mew_recipes', JSON.stringify(state.recipes));
+    updateStorageStatus();
+  }
+}
+
+async function loadState() {
+  try {
+    db = await openDB();
+    const cats = await idbGet('categories');
+    const recs = await idbGet('recipes');
+    if (Array.isArray(cats) && Array.isArray(recs)) {
+      state.categories = cats;
+      state.recipes = recs;
+    } else {
+      state.categories = [...DEFAULT_CATEGORIES];
+      state.recipes = JSON.parse(JSON.stringify(DEFAULT_RECIPES));
+      await saveState();
+    }
+  } catch (err) {
+    useLocalStorageFallback = true;
+    const cats = localStorage.getItem('mew_categories');
+    const recs = localStorage.getItem('mew_recipes');
+    if (cats && recs) {
+      state.categories = JSON.parse(cats);
+      state.recipes = JSON.parse(recs);
+    } else {
+      state.categories = [...DEFAULT_CATEGORIES];
+      state.recipes = JSON.parse(JSON.stringify(DEFAULT_RECIPES));
+      await saveState();
+    }
+  }
+  updateStorageStatus();
+}
+
+function updateStorageStatus() {
+  const sub = document.getElementById('header-sub');
+  if (sub) sub.textContent = `POS Quick Menu · ${state.recipes.length} món`;
+  const el = document.getElementById('storage-status');
+  if (!el) return;
+  const mode = useLocalStorageFallback ? 'LocalStorage (dự phòng)' : 'IndexedDB (bền vững)';
+  el.textContent = `Đang dùng: ${mode} · ${state.recipes.length} món · ${state.categories.length} danh mục.`;
+}
+
+/* ---- Scaling ---- */
+function formatNum(n) {
+  const rounded = Math.round(n * 100) / 100;
+  return Number.isInteger(rounded) ? String(rounded) : String(rounded).replace('.', ',');
+}
+
+function scaleIngredientLine(line, factor) {
+  if (factor === 1) return line;
+  let out = line;
+  out = out.replace(/\bnửa\s+(quả|trái)\b/gi, (_, unit) => `${formatNum(0.5 * factor)} ${unit}`);
+  out = out.replace(/(\d+(?:[.,]\d+)?)\s*-\s*(\d+(?:[.,]\d+)?)/g, (m, a, b) => {
+    return `${formatNum(parseFloat(a.replace(',', '.')) * factor)}-${formatNum(parseFloat(b.replace(',', '.')) * factor)}`;
+  });
+  out = out.replace(/(^|[\s|\[•,:])(\d+(?:[.,]\d+)?)(?=\s*(?:ml|gr|g|kg|l|shot|quả|trái|lon|lát|gói|thanh|giọt|bánh|lá|xí|xíu|\b))/gi, (m, pre, num) => {
+    return pre + formatNum(parseFloat(num.replace(',', '.')) * factor);
+  });
+  return out;
+}
+
+/* ---- Navigation ---- */
+function switchView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  document.querySelector(`.nav-item[data-view="${name}"]`).classList.add('active');
+  document.getElementById('header-search-box').style.display = (name === 'home') ? 'block' : 'none';
+  window.scrollTo(0, 0);
+  renderAll();
+}
+
+/* ---- Home POS Search ---- */
+function onHomeSearch() {
+  const v = document.getElementById('home-search-input').value;
+  state.homeQuery = v;
+  document.getElementById('home-search-clear').style.display = v ? 'block' : 'none';
+  renderHome();
+}
+
+function clearHomeSearch() {
+  document.getElementById('home-search-input').value = '';
+  state.homeQuery = '';
+  document.getElementById('home-search-clear').style.display = 'none';
+  renderHome();
+}
+
+function setHomeCat(c) {
+  state.homeCat = c;
+  renderHome();
+}
+
+/* ---- Tile HTML ---- */
+function posTileHTML(r) {
+  const firstIng = (r.ingredients && r.ingredients.length) ? r.ingredients[0] : 'Chưa có nguyên liệu';
+  const countTxt = (r.ingredients && r.ingredients.length) ? `${r.ingredients.length} tp` : '';
+  return `
+    <div class="pos-tile" onclick="openDetail('${r.id}')">
+      <div class="pos-tile-top">
+        <div class="pos-tile-name">${esc(r.name)}</div>
+        <button class="pos-star ${r.favorite ? 'active' : ''}" onclick="event.stopPropagation(); toggleFav('${r.id}')" aria-label="Yêu thích">
+          ${r.favorite ? '★' : '☆'}
+        </button>
+      </div>
+      <div class="pos-tile-meta">${catIcon(r.category)} ${esc(firstIng)}${countTxt ? ' · ' + countTxt : ''}</div>
+    </div>
+  `;
+}
+
+function renderHome() {
+  const chipEl = document.getElementById('home-cat-chips');
+  let chips = `<button class="chip ${state.homeCat === 'ALL' ? 'active' : ''}" onclick="setHomeCat('ALL')">Tất cả (${state.recipes.length})</button>`;
+  for (const c of state.categories) {
+    const count = state.recipes.filter(r => r.category === c).length;
+    chips += `<button class="chip ${state.homeCat === c ? 'active' : ''}" onclick="setHomeCat('${esc(c).replace(/'/g, "\\'")}')">${catIcon(c)} ${esc(c)} (${count})</button>`;
+  }
+  chipEl.innerHTML = chips;
+
+  const q = norm(state.homeQuery);
+  const container = document.getElementById('home-pos-container');
+  const catsToShow = state.homeCat === 'ALL' ? state.categories : [state.homeCat];
+  let html = '';
+
+  for (const cat of catsToShow) {
+    const list = state.recipes.filter(r => {
+      if (r.category !== cat) return false;
+      if (!q) return true;
+      const hay = norm(r.name + ' ' + r.category + ' ' + (r.ingredients || []).join(' ') + ' ' + (r.notes || ''));
+      return hay.includes(q);
+    });
+    if (!list.length) continue;
+    html += `<div class="sec-head"><h2 class="sec-title">${catIcon(cat)} ${esc(cat)}</h2><span class="sec-count">${list.length} món</span></div>`;
+    html += `<div class="pos-grid">${list.map(posTileHTML).join('')}</div>`;
+  }
+
+  if (!html) {
+    html = `<div class="empty"><div class="empty-icon">🔍</div>Không tìm thấy món phù hợp.</div>`;
+  }
+  container.innerHTML = html;
+}
+
+function renderCats() {
+  const el = document.getElementById('cats-list');
+  if (!state.categories.length) {
+    el.innerHTML = `<div class="empty"><div class="empty-icon">🗂</div>Chưa có danh mục nào.</div>`;
+    return;
+  }
+  el.innerHTML = state.categories.map(c => {
+    const count = state.recipes.filter(r => r.category === c).length;
+    const safe = esc(c).replace(/'/g, "\\'");
+    return `
+      <div class="cat-card">
+        <div class="cat-info" onclick="state.homeCat='${safe}'; switchView('home');">
+          <div class="cat-name">${catIcon(c)} ${esc(c)}</div>
+          <div class="cat-meta">${count} công thức</div>
+        </div>
+        <div class="cat-actions">
+          <button class="mini-btn" onclick="openCategoryForm('${safe}')">Sửa</button>
+          <button class="mini-btn danger" onclick="confirmDeleteCategory('${safe}')">Xóa</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderFavs() {
+  const favs = state.recipes.filter(r => r.favorite);
+  document.getElementById('favs-count').textContent = `${favs.length} món`;
+  const el = document.getElementById('favs-list');
+  if (!favs.length) {
+    el.innerHTML = `<div class="empty"><div class="empty-icon">★</div>Chưa có món yêu thích nào.<br>Chạm ☆ trên bất kỳ ô món nào để ghim nhanh.</div>`;
+    return;
+  }
+  el.innerHTML = favs.map(posTileHTML).join('');
+}
+
+function renderAll() {
+  updateStorageStatus();
+  renderHome();
+  renderCats();
+  renderFavs();
+}
+
+/* ---- Favorites ---- */
+async function toggleFav(id) {
+  const r = state.recipes.find(x => x.id === id);
+  if (!r) return;
+  r.favorite = !r.favorite;
+  await saveState();
+  showToast(r.favorite ? `★ Đã ghim "${r.name}"` : `Đã bỏ ghim "${r.name}"`);
+  renderAll();
+  if (state.currentRecipeId === id) {
+    const btn = document.getElementById('detail-fav-btn');
+    btn.textContent = r.favorite ? '★' : '☆';
+    btn.classList.toggle('active', r.favorite);
+  }
+}
+
+function toggleDetailFav() {
+  if (state.currentRecipeId) toggleFav(state.currentRecipeId);
+}
+
+/* ---- Detail Sheet ---- */
+function openDetail(id) {
+  const r = state.recipes.find(x => x.id === id);
+  if (!r) return;
+  state.currentRecipeId = id;
+  state.currentScale = 1;
+  document.getElementById('detail-sheet-title').textContent = r.category;
+  const fbtn = document.getElementById('detail-fav-btn');
+  fbtn.textContent = r.favorite ? '★' : '☆';
+  fbtn.classList.toggle('active', r.favorite);
+  renderDetailBody();
+  document.getElementById('detail-overlay').classList.add('open');
+}
+
+function setScale(val) {
+  state.currentScale = Math.max(0.25, Math.min(50, Math.round(val * 100) / 100));
+  renderDetailBody();
+}
+
+function renderDetailBody() {
+  const r = state.recipes.find(x => x.id === state.currentRecipeId);
+  if (!r) return;
+  const s = state.currentScale;
+  const ingItems = (r.ingredients || []).map(line => {
+    const isLayer = line.trim().startsWith('•Layer') || line.trim().startsWith('[SHORT]') || line.trim().startsWith('[TALL]');
+    const scaled = scaleIngredientLine(line, s);
+    return `<li class="ing-item ${isLayer ? 'header-line' : ''}"><span class="ing-dot"></span><span>${esc(scaled)}</span></li>`;
+  }).join('');
+
+  const presets = [0.5, 1, 2, 3, 5];
+  const presetBtns = presets.map(p => `<button class="preset-btn ${s === p ? 'active' : ''}" onclick="setScale(${p})">×${formatNum(p)}</button>`).join('');
+
+  document.getElementById('detail-body').innerHTML = `
+    <span class="detail-badge">${catIcon(r.category)} ${esc(r.category)}</span>
+    <h1 class="detail-name">${esc(r.name)}</h1>
+
+    <div class="scaler-box">
+      <div class="scaler-row">
+        <span style="font-size:13px;font-weight:700;color:var(--cream);">Nhân định lượng</span>
+        <div class="scaler-controls">
+          <button class="scale-btn" onclick="setScale(state.currentScale - (state.currentScale <= 1 ? 0.5 : 1))">−</button>
+          <span class="scale-val">×${formatNum(s)}</span>
+          <button class="scale-btn" onclick="setScale(state.currentScale + 1)">+</button>
+        </div>
+      </div>
+      <div class="preset-row">${presetBtns}</div>
+    </div>
+
+    <div class="sec-head" style="margin-top:0;">
+      <h2 class="sec-title">Nguyên liệu & định lượng</h2>
+      <span class="sec-count">${s === 1 ? 'Gốc' : '×' + formatNum(s)}</span>
+    </div>
+    <ul class="ing-list">${ingItems || '<li class="ing-item"><span>Chưa có nguyên liệu</span></li>'}</ul>
+
+    <label class="field-label">Hướng dẫn pha chế</label>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:11px;padding:11px;font-size:14px;color:${r.instructions ? 'var(--cream)' : 'var(--muted)'};white-space:pre-wrap;">${esc(r.instructions || 'Chưa có hướng dẫn. Nhấn "Chỉnh sửa" để bổ sung.')}</div>
+
+    <label class="field-label">Ghi chú riêng</label>
+    <textarea class="textarea" id="quick-note" placeholder="Thêm ghi chú riêng cho món này...">${esc(r.notes || '')}</textarea>
+    <button class="btn" style="margin-top:7px;" onclick="saveQuickNote()">Lưu ghi chú</button>
+
+    <div class="action-grid">
+      <button class="btn primary" onclick="editCurrentRecipe()">✎ Chỉnh sửa</button>
+      <button class="btn" onclick="duplicateCurrentRecipe()">⧉ Nhân bản</button>
+      <button class="btn danger" style="grid-column:1 / -1;" onclick="confirmDeleteCurrentRecipe()">🗑 Xóa công thức</button>
+    </div>
+  `;
+}
+
+async function saveQuickNote() {
+  const r = state.recipes.find(x => x.id === state.currentRecipeId);
+  if (!r) return;
+  r.notes = document.getElementById('quick-note').value;
+  await saveState();
+  showToast('Đã lưu ghi chú riêng');
+}
+
+function editCurrentRecipe() {
+  const id = state.currentRecipeId;
+  closeSheet('detail-overlay');
+  openRecipeForm(id);
+}
+
+async function duplicateCurrentRecipe() {
+  const r = state.recipes.find(x => x.id === state.currentRecipeId);
+  if (!r) return;
+  const copy = JSON.parse(JSON.stringify(r));
+  copy.id = uid();
+  copy.name = r.name + ' (Bản sao)';
+  copy.favorite = false;
+  state.recipes.unshift(copy);
+  await saveState();
+  renderAll();
+  showToast('Đã nhân bản công thức');
+  openDetail(copy.id);
+}
+
+function confirmDeleteCurrentRecipe() {
+  const r = state.recipes.find(x => x.id === state.currentRecipeId);
+  if (!r) return;
+  openConfirm('Xóa công thức?', `Xóa món "${r.name}"? Thao tác này không thể hoàn tác.`, async () => {
+    state.recipes = state.recipes.filter(x => x.id !== r.id);
+    await saveState();
+    closeSheet('detail-overlay');
+    renderAll();
+    showToast(`Đã xóa "${r.name}"`);
+  });
+}
+
+/* ---- Recipe Form ---- */
+function openRecipeForm(id = null) {
+  const sel = document.getElementById('form-cat');
+  sel.innerHTML = state.categories.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  const container = document.getElementById('form-ings-container');
+  container.innerHTML = '';
+
+  if (id) {
+    const r = state.recipes.find(x => x.id === id);
+    if (!r) return;
+    document.getElementById('form-sheet-title').textContent = 'Chỉnh sửa công thức';
+    document.getElementById('form-id').value = r.id;
+    document.getElementById('form-name').value = r.name;
+    sel.value = r.category;
+    document.getElementById('form-instructions').value = r.instructions || '';
+    document.getElementById('form-notes').value = r.notes || '';
+    (r.ingredients || ['']).forEach(ing => addIngRow(ing));
+  } else {
+    document.getElementById('form-sheet-title').textContent = 'Thêm món mới';
+    document.getElementById('form-id').value = '';
+    document.getElementById('form-name').value = '';
+    if (state.homeCat !== 'ALL') sel.value = state.homeCat;
+    document.getElementById('form-instructions').value = '';
+    document.getElementById('form-notes').value = '';
+    addIngRow('');
+    addIngRow('');
+  }
+  document.getElementById('form-overlay').classList.add('open');
+}
+
+function addIngRow(val = '') {
+  const c = document.getElementById('form-ings-container');
+  const row = document.createElement('div');
+  row.className = 'ing-edit-row';
+  row.innerHTML = `<input type="text" class="input" placeholder="VD: 30ml vodka" value="${esc(val)}"><button type="button" class="mini-btn danger" onclick="this.parentElement.remove()">✕</button>`;
+  c.appendChild(row);
+}
+
+async function saveRecipeForm() {
+  const id = document.getElementById('form-id').value;
+  const name = document.getElementById('form-name').value.trim();
+  const category = document.getElementById('form-cat').value;
+  if (!name) { showToast('Vui lòng nhập tên món'); return; }
+  const ings = Array.from(document.querySelectorAll('#form-ings-container input')).map(i => i.value.trim()).filter(Boolean);
+  const instructions = document.getElementById('form-instructions').value.trim();
+  const notes = document.getElementById('form-notes').value.trim();
+
+  if (id) {
+    const r = state.recipes.find(x => x.id === id);
+    if (r) { r.name = name; r.category = category; r.ingredients = ings; r.instructions = instructions; r.notes = notes; }
+    showToast('Đã cập nhật công thức');
+  } else {
+    state.recipes.unshift({ id: uid(), name, category, ingredients: ings, instructions, notes, favorite: false, servings: 1, variant: '' });
+    showToast('Đã thêm món mới');
+  }
+  await saveState();
+  closeSheet('form-overlay');
+  renderAll();
+}
+
+/* ---- Category Form ---- */
+function openCategoryForm(oldName = '') {
+  document.getElementById('cat-sheet-title').textContent = oldName ? 'Sửa danh mục' : 'Thêm danh mục';
+  document.getElementById('cat-old-name').value = oldName;
+  document.getElementById('cat-name-input').value = oldName;
+  document.getElementById('cat-overlay').classList.add('open');
+}
+
+async function saveCategoryForm() {
+  const oldName = document.getElementById('cat-old-name').value;
+  const newName = document.getElementById('cat-name-input').value.trim();
+  if (!newName) { showToast('Vui lòng nhập tên danh mục'); return; }
+  if (oldName) {
+    if (oldName !== newName && state.categories.includes(newName)) { showToast('Danh mục này đã tồn tại'); return; }
+    state.categories = state.categories.map(c => c === oldName ? newName : c);
+    state.recipes.forEach(r => { if (r.category === oldName) r.category = newName; });
+    if (state.homeCat === oldName) state.homeCat = newName;
+    showToast('Đã cập nhật danh mục');
+  } else {
+    if (state.categories.includes(newName)) { showToast('Danh mục này đã tồn tại'); return; }
+    state.categories.push(newName);
+    showToast('Đã thêm danh mục mới');
+  }
+  await saveState();
+  closeSheet('cat-overlay');
+  renderAll();
+}
+
+function confirmDeleteCategory(name) {
+  const count = state.recipes.filter(r => r.category === name).length;
+  const msg = count > 0
+    ? `Danh mục "${name}" đang có ${count} món. Nếu xóa, các món sẽ chuyển sang "Khác".`
+    : `Xóa danh mục "${name}"?`;
+  openConfirm('Xóa danh mục?', msg, async () => {
+    if (count > 0) {
+      if (!state.categories.includes('Khác')) state.categories.push('Khác');
+      state.recipes.forEach(r => { if (r.category === name) r.category = 'Khác'; });
+    }
+    state.categories = state.categories.filter(c => c !== name);
+    if (state.homeCat === name) state.homeCat = 'ALL';
+    await saveState();
+    renderAll();
+    showToast(`Đã xóa danh mục "${name}"`);
+  });
+}
+
+/* ---- Backup / Export ---- */
+function exportRecipesJsonDirect() {
+  const payload = {
+    app: 'MEW_BARTENDER_NOTEBOOK',
+    version: 2,
+    exportedAt: new Date().toISOString(),
+    author: 'Trần Văn Hào (Carrot)',
+    sourceFile: 'công thức méw.xlsx',
+    categories: state.categories,
+    recipes: state.recipes
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'recipes.json';
+  document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+  showToast('Đã tải recipes.json');
+}
+
+function exportBackup() {
+  const payload = {
+    app: 'MEW_BARTENDER_NOTEBOOK',
+    version: 2,
+    exportedAt: new Date().toISOString(),
+    categories: state.categories,
+    recipes: state.recipes
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const d = new Date();
+  const stamp = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  a.href = url; a.download = `mew-bartender-backup-${stamp}.json`;
+  document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+  showToast('Đã xuất file JSON sao lưu');
+}
+
+function handleImportFile(event) {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!Array.isArray(data.recipes) || !Array.isArray(data.categories)) {
+        showToast('File JSON không đúng định dạng'); return;
+      }
+      openConfirm('Ghi đè dữ liệu hiện tại?', `Bản sao lưu có ${data.recipes.length} món và ${data.categories.length} danh mục.`, async () => {
+        state.categories = data.categories;
+        state.recipes = data.recipes;
+        state.homeCat = 'ALL';
+        await saveState();
+        renderAll();
+        showToast('Đã khôi phục dữ liệu');
+      });
+    } catch (err) { showToast('Không thể đọc file JSON'); }
+  };
+  reader.readAsText(file);
+}
+
+function confirmResetOriginal() {
+  openConfirm('Khôi phục dữ liệu gốc?', 'Thay thế toàn bộ bằng 86 món và 12 danh mục gốc.', async () => {
+    state.categories = [...DEFAULT_CATEGORIES];
+    state.recipes = JSON.parse(JSON.stringify(DEFAULT_RECIPES));
+    state.homeCat = 'ALL';
+    await saveState();
+    renderAll();
+    showToast('Đã khôi phục dữ liệu gốc');
+  });
+}
+
+/* ---- Helpers ---- */
+function closeSheet(id) { document.getElementById(id).classList.remove('open'); }
+function closeOverlayOnBg(e, id) { if (e.target.id === id) closeSheet(id); }
+function openConfirm(title, msg, cb) {
+  document.getElementById('confirm-title').textContent = title;
+  document.getElementById('confirm-msg').textContent = msg;
+  confirmCallback = cb;
+  document.getElementById('confirm-overlay').classList.add('open');
+}
+function closeConfirm(ok) {
+  document.getElementById('confirm-overlay').classList.remove('open');
+  const cb = confirmCallback; confirmCallback = null;
+  if (ok && cb) cb();
+}
+
+loadState().then(() => renderAll());
+</script>
+</body>
+</html>
